@@ -22,7 +22,7 @@ class RobloxApiCategory(QSqlQueryModel, BaseCategory):
     """
 
     def __init__(self, *, database: sql.Database, name: str, type_: str,
-                 parent: QWidget = None) -> None:
+                 parent: QWidget | None = None) -> None:
         super().__init__(parent=parent)
         self._database = database
         self.name = name

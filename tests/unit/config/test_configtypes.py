@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -204,7 +204,6 @@ class TestAll:
         """Patch aliases so Command works."""
         config_stub.val.aliases = {}
 
-    # pylint: disable-next=too-many-function-args
     @pytest.fixture(params=list(gen_classes()))
     def klass(self, request):
         return request.param

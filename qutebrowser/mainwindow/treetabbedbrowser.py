@@ -246,10 +246,10 @@ class TreeTabbedBrowser(TabbedBrowser):
     @pyqtSlot('QUrl', bool)
     @pyqtSlot('QUrl', bool, bool)
     def tabopen(
-            self, url: QUrl = None,
-            background: bool = None,
+            self, url: QUrl | None = None,
+            background: bool | None = None,
             related: bool = True,
-            idx: int = None,
+            idx: int | None = None,
             sibling: bool = False,
     ) -> browsertab.AbstractTab:
         """Open a new tab with a given url.
@@ -322,8 +322,8 @@ class TreeTabbedBrowser(TabbedBrowser):
         parent: notree.Node,
         sibling: bool = False,
         related: bool = True,
-        background: bool = None,
-        idx: int = None,
+        background: bool | None = None,
+        idx: int | None = None,
     ) -> None:
         toplevel = not sibling and not related
         siblings = list(parent.children)

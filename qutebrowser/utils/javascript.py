@@ -1,14 +1,14 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Utilities related to javascript interaction."""
 
-from typing import Union
+from typing import TypeAlias
 from collections.abc import Sequence
 
-_InnerJsArgType = Union[None, str, bool, int, float]
-_JsArgType = Union[_InnerJsArgType, Sequence[_InnerJsArgType]]
+_InnerJsArgType: TypeAlias = None | str | bool | int | float
+_JsArgType: TypeAlias = _InnerJsArgType | Sequence[_InnerJsArgType]
 
 
 def string_escape(text: str) -> str:

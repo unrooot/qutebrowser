@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -144,7 +144,7 @@ class TabEventFilter(QObject):
         """Handle releasing of a mouse button.
 
         Args:
-            e: The QMouseEvent.
+            _e: The QMouseEvent.
 
         Return:
             True if the event should be filtered, False otherwise.

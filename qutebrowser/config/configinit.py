@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,7 +7,6 @@
 import argparse
 import os.path
 import sys
-from typing import Optional
 
 from qutebrowser.qt.widgets import QMessageBox
 
@@ -20,7 +19,7 @@ from qutebrowser.misc import msgbox, objects, savemanager
 
 
 # Error which happened during init, so we can show a message box.
-_init_errors: Optional[configexc.ConfigFileErrors] = None
+_init_errors: configexc.ConfigFileErrors | None = None
 
 
 def early_init(args: argparse.Namespace) -> None:

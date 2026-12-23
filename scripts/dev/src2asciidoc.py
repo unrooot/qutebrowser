@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -13,6 +13,7 @@ import sys
 import shutil
 import inspect
 import subprocess
+import contextlib
 import tempfile
 import argparse
 
@@ -85,35 +86,46 @@ class UsageFormatter(argparse.HelpFormatter):
                 return (result, ) * tuple_size
         return fmt
 
-    def _format_actions_usage(self, actions, groups):
-        """Override _format_actions_usage to add asciidoc markup to flags.
+    @contextlib.contextmanager
+    def _patch_option_strings(self, actions):
+        """Override argparse functionality to add asciidoc markup to flags.
 
-        Because argparse.py's _format_actions_usage is very complex, we first
-        monkey-patch the option strings to include the asciidoc markup, then
-        run the original method, then undo the patching.
+        Because argparse.py's _get_actions_usage_parts/_format_actions_usage is
+        very complex, we first monkey-patch the option strings to include the
+        asciidoc markup, then run the original method, then undo the patching.
         """
         old_option_strings = {}
         for action in actions:
             old_option_strings[action] = action.option_strings[:]
-            action.option_strings = ['*{}*'.format(s)
-                                     for s in action.option_strings]
-        ret = super()._format_actions_usage(actions, groups)
-        for action in actions:
-            action.option_strings = old_option_strings[action]
-        return ret
+            action.option_strings = [f"*{s}*" for s in action.option_strings]
+        try:
+            yield
+        finally:
+            for action in actions:
+                action.option_strings = old_option_strings[action]
 
-    def _format_args(self, action, default_metavar):
-        """Backport simplified star nargs usage.
+    def _get_actions_usage_parts(self, actions, groups):
+        """Override _get_actions_usage_parts to add asciidoc markup to flags.
 
-        https://github.com/python/cpython/pull/17106
+        This only exists with Python 3.13+.
         """
-        if sys.version_info >= (3, 9) or action.nargs != argparse.ZERO_OR_MORE:
-            return super()._format_args(action, default_metavar)
+        with self._patch_option_strings(actions):
+            # pylint: disable-next=no-member,useless-suppression
+            return super()._get_actions_usage_parts(actions, groups)
 
-        get_metavar = self._metavar_formatter(action, default_metavar)
-        metavar = get_metavar(1)
-        assert len(metavar) == 1
-        return f'[{metavar[0]} ...]'
+    def _format_actions_usage(self, actions, groups):
+        """Override _format_actions_usage to add asciidoc markup to flags.
+
+        For Python <= 3.12.
+        """
+        if hasattr(super(), '_get_actions_usage_parts'):
+            # Use the patching above
+            # pylint: disable=no-member,useless-suppression
+            return super()._format_actions_usage(actions, groups)
+
+        with self._patch_option_strings(actions):
+            # pylint: disable=no-member,useless-suppression
+            return super()._format_actions_usage(actions, groups)
 
 
 def _open_file(name, mode='w'):
@@ -490,8 +502,10 @@ def _format_block(filename, what, data):
     what = what.upper()
     oshandle, tmpname = tempfile.mkstemp()
     try:
-        with _open_file(filename, mode='r') as infile, \
-                _open_file(oshandle, mode='w') as temp:
+        with (
+            _open_file(filename, mode="r") as infile,
+            _open_file(oshandle, mode="w") as temp,
+        ):
             found_start = False
             found_end = False
             for line in infile:

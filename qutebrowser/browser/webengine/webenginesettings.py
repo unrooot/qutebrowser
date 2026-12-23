@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -12,7 +12,7 @@ Module attributes:
 import os
 import operator
 import pathlib
-from typing import cast, Any, Optional, Union, TYPE_CHECKING
+from typing import cast, Any, TYPE_CHECKING
 
 from qutebrowser.qt import machinery
 from qutebrowser.qt.gui import QFont
@@ -33,11 +33,11 @@ if TYPE_CHECKING:
 # The default QWebEngineProfile
 default_profile = cast(QWebEngineProfile, None)
 # The QWebEngineProfile used for private (off-the-record) windows
-private_profile: Optional[QWebEngineProfile] = None
+private_profile: QWebEngineProfile | None = None
 # The global WebEngineSettings object
 _global_settings = cast('WebEngineSettings', None)
 
-parsed_user_agent: Optional[websettings.UserAgent] = None
+parsed_user_agent: websettings.UserAgent | None = None
 
 _qute_scheme_handler = cast(webenginequtescheme.QuteSchemeHandler, None)
 _req_interceptor = cast('interceptor.RequestInterceptor', None)
@@ -223,7 +223,7 @@ class WebEngineSettings(websettings.AbstractSettings):
     }
 
     def set_unknown_url_scheme_policy(
-            self, policy: Union[str, usertypes.Unset]) -> None:
+            self, policy: str | usertypes.Unset) -> None:
         """Set the UnknownUrlSchemePolicy to use."""
         if isinstance(policy, usertypes.Unset):
             self._settings.resetUnknownUrlSchemePolicy()
@@ -231,7 +231,7 @@ class WebEngineSettings(websettings.AbstractSettings):
             new_value = self._UNKNOWN_URL_SCHEME_POLICY[policy]
             self._settings.setUnknownUrlSchemePolicy(new_value)
 
-    def _set_js_clipboard(self, value: Union[str, usertypes.Unset]) -> None:
+    def _set_js_clipboard(self, value: str | usertypes.Unset) -> None:
         attr_access = QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard
         attr_paste = QWebEngineSettings.WebAttribute.JavascriptCanPaste
 
@@ -422,7 +422,13 @@ def _init_profile(profile: QWebEngineProfile) -> None:
 
 def _maybe_disable_hangouts_extension(profile: QWebEngineProfile) -> None:
     """Disable the Hangouts extension for Qt 6.10+."""
-    if not config.val.qt.workarounds.disable_hangouts_extension:
+    qtwe_versions = version.qtwebengine_versions(avoid_init=True)
+    if not (
+        config.val.qt.workarounds.disable_hangouts_extension
+        # https://qt-project.atlassian.net/browse/QTBUG-145467
+        or qtwe_versions.webengine == utils.VersionNumber(6, 11)
+        # earlier hardcoded disables handled in pakjoy.py
+    ):
         return
 
     if machinery.IS_QT6:  # mypy
@@ -431,15 +437,15 @@ def _maybe_disable_hangouts_extension(profile: QWebEngineProfile) -> None:
         except AttributeError:
             return  # added in QtWebEngine 6.10
 
-        qtwe_versions = version.qtwebengine_versions(avoid_init=True)
         if (
-            qtwe_versions.webengine >= utils.VersionNumber(6, 10, 1)
+            qtwe_versions.webengine
+            in [utils.VersionNumber(6, 10, 1), utils.VersionNumber(6, 10, 2)]
             and profile.isOffTheRecord()
         ):
             # WORKAROUND for https://github.com/qutebrowser/qutebrowser/issues/8785
             log.misc.warning(
                 "Not disabling Hangouts extension on private profile to avoid "
-                "QtWebEngine crash with Qt 6.10.1+")
+                "QtWebEngine crash with Qt 6.10.1/.2")
             return
 
         assert ext_manager is not None  # mypy
@@ -541,7 +547,7 @@ def _init_site_specific_quirks():
     #               "{qt_key}/{qt_version} "
     #               "{upstream_browser_key}/{upstream_browser_version_short} "
     #               "Safari/{webkit_version}")
-    firefox_ua = "Mozilla/5.0 ({os_info}; rv:145.0) Gecko/20100101 Firefox/145.0"
+    firefox_ua = "Mozilla/5.0 ({os_info}; rv:149.0) Gecko/20100101 Firefox/149.0"
 
     # Needed for gitlab.gnome.org which blocks old Chromium versions outright,
     # except when QtWebEngine/... is in the UA.

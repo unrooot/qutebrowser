@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -30,7 +30,6 @@ import argparse
 import warnings
 import importlib
 import dataclasses
-from typing import Optional
 
 from qutebrowser.utils import log
 
@@ -38,7 +37,7 @@ from qutebrowser.utils import log
 # sed -i 's/_WRAPPER_OVERRIDE = .*/_WRAPPER_OVERRIDE = "PyQt6"/' qutebrowser/qt/machinery.py
 #
 # Users: Set the QUTE_QT_WRAPPER environment variable to change the default wrapper.
-_WRAPPER_OVERRIDE = None  # type: ignore[var-annotated]
+_WRAPPER_OVERRIDE = None
 
 WRAPPERS = [
     "PyQt6",
@@ -105,7 +104,7 @@ class SelectionReason(enum.Enum):
 class SelectionInfo:
     """Information about outcomes of importing Qt wrappers."""
 
-    wrapper: Optional[str] = None
+    wrapper: str | None = None
     outcomes: dict[str, str] = dataclasses.field(default_factory=dict)
     reason: SelectionReason = SelectionReason.unknown
 
@@ -164,11 +163,12 @@ def _autoselect_wrapper() -> SelectionInfo:
     return info
 
 
-def _select_wrapper(args: Optional[argparse.Namespace]) -> SelectionInfo:
+def _select_wrapper(args: argparse.Namespace | None) -> SelectionInfo:
     """Select a Qt wrapper.
 
     - If --qt-wrapper is given, use that.
     - Otherwise, if the QUTE_QT_WRAPPER environment variable is set, use that.
+    - Otherwise, the hardcoded _WRAPPER_OVERRIDE, if set.
     - Otherwise, try the wrappers in WRAPPER in order (PyQt6 -> PyQt5)
     """
     # If any Qt wrapper has been imported before this, something strange might
@@ -194,7 +194,7 @@ def _select_wrapper(args: Optional[argparse.Namespace]) -> SelectionInfo:
         return SelectionInfo(wrapper=env_wrapper, reason=SelectionReason.env)
 
     if _WRAPPER_OVERRIDE is not None:
-        assert _WRAPPER_OVERRIDE in WRAPPERS
+        assert _WRAPPER_OVERRIDE in WRAPPERS  # type: ignore[unreachable]
         return SelectionInfo(wrapper=_WRAPPER_OVERRIDE, reason=SelectionReason.override)
 
     return _autoselect_wrapper()

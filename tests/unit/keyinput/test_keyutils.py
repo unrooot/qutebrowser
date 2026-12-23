@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -559,7 +559,7 @@ class TestKeySequence:
         except keyutils.KeyParseError:
             pass
         else:
-            str(seq)
+            str(seq)  # noqa: B018
 
 
 def test_key_info_from_event():

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -8,7 +8,7 @@ import binascii
 import base64
 import itertools
 import functools
-from typing import Optional, cast, Union
+from typing import TypeAlias, cast
 from collections.abc import MutableSequence
 
 from qutebrowser.qt import machinery
@@ -101,7 +101,7 @@ def get_target_window():
         return None
 
 
-_OverlayInfoType = tuple[QWidget, pyqtBoundSignal, bool, str]
+_OverlayInfoType: TypeAlias = tuple[QWidget, pyqtBoundSignal, bool, str]
 
 
 class MainWindow(QWidget):
@@ -184,8 +184,8 @@ class MainWindow(QWidget):
 
     def __init__(self, *,
                  private: bool,
-                 geometry: Optional[QByteArray] = None,
-                 parent: Optional[QWidget] = None) -> None:
+                 geometry: QByteArray | None = None,
+                 parent: QWidget | None = None) -> None:
         """Create a new main window.
 
         Args:
@@ -225,8 +225,8 @@ class MainWindow(QWidget):
 
         self.is_private = config.val.content.private_browsing or private
 
-        self.tabbed_browser: Union[tabbedbrowser.TabbedBrowser,
-                                   treetabbedbrowser.TreeTabbedBrowser]
+        self.tabbed_browser: (tabbedbrowser.TabbedBrowser |
+                              treetabbedbrowser.TreeTabbedBrowser)
         if config.val.tabs.tree_tabs:
             self.tabbed_browser = treetabbedbrowser.TreeTabbedBrowser(
                 win_id=self.win_id, private=self.is_private, parent=self)

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -20,7 +20,7 @@ class NoSuchCommandError(Error):
     """Raised when a command isn't found."""
 
     @classmethod
-    def for_cmd(cls, cmd: str, all_commands: list[str] = None) -> "NoSuchCommandError":
+    def for_cmd(cls, cmd: str, all_commands: list[str] | None = None) -> "NoSuchCommandError":
         """Raise an exception for the given command."""
         suffix = ''
         if all_commands:

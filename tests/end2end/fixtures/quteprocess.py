@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -44,6 +44,7 @@ def is_ignored_lowlevel_message(message):
         # Qt 6.2 / 6.3
         'Fontconfig error: Cannot load default config file: No such file: (null)',
         'Fontconfig error: Cannot load default config file',
+        'Fontconfig error: Cannot load default config file: File not found',
 
         # Qt 6.4, from certificate error below, but on separate lines
         '----- Certificate i=0 (*,CN=localhost,O=qutebrowser test certificate) -----',
@@ -96,7 +97,7 @@ def is_ignored_chromium_message(line):
         (\d+:\d+:)?  # Process/Thread ID
         \d{4}/[\d.]+:  # MMDD/Time
         (?P<loglevel>[A-Z]+):  # Log level
-        [^ :]+    # filename / line
+        [^ ]+    # filename / line
         \]
         \ (?P<message>.*)  # message
     """, re.VERBOSE)
@@ -240,6 +241,7 @@ def is_ignored_chromium_message(line):
         # [3456:5752:1111/103609.929:ERROR:block_files.cc(443)] Failed to open
         # C:\Users\RUNNER~1\AppData\Local\Temp\qutebrowser-basedir-ruvn1lys\data\webengine\DawnCache\data_0
         "Failed to open *webengine*Dawn*Cache*data_*",
+        "Failed to open *webengine*GPUCache*data_*",
 
         # Qt 6.8 on GitHub Actions
         # [7072:3412:1209/220659.527:ERROR:simple_index_file.cc(322)] Failed to

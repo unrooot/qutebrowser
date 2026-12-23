@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -12,7 +12,6 @@ import json
 import hashlib
 import dataclasses
 from unittest import mock
-from typing import Optional
 
 import pytest
 from qutebrowser.qt.core import pyqtSignal, QObject
@@ -632,7 +631,7 @@ class TestSendOrListen:
         no_err_windows: bool
         basedir: str
         command: list[str]
-        target: Optional[str]
+        target: str | None
 
     @pytest.fixture
     def args(self):

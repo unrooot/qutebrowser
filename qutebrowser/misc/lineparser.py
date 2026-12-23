@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -84,7 +84,6 @@ class BaseLineParser(QObject):
         self._opened = True
         try:
             if self._binary:
-                # pylint: disable=unspecified-encoding
                 with open(self._configfile, mode + 'b') as f:
                     yield f
             else:

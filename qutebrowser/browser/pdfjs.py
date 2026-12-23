@@ -1,15 +1,16 @@
 # SPDX-FileCopyrightText: Daniel Schadt
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """pdf.js integration for qutebrowser."""
 
 import os
+import html
 
 from qutebrowser.qt.core import QUrl, QUrlQuery
 
-from qutebrowser.utils import resources, javascript, jinja, standarddir, log, urlutils
+from qutebrowser.utils import resources, jinja, standarddir, log, urlutils
 from qutebrowser.config import config
 from qutebrowser.misc import objects
 
@@ -56,39 +57,31 @@ def generate_pdfjs_page(filename, url):
                             url=url.toDisplayString(),
                             title="PDF.js not found",
                             pdfjs_dir=pdfjs_dir)
-    html = get_pdfjs_res('web/viewer.html').decode('utf-8')
+    html_src = get_pdfjs_res('web/viewer.html').decode('utf-8')
 
-    script = _generate_pdfjs_script(filename)
-    html = html.replace('</body>',
-                        '</body><script>{}</script>'.format(script))
-    # WORKAROUND for the fact that PDF.js tries to use the Fetch API even with
-    # qute:// URLs, this is probably no longer needed in PDFjs 4+. See #4235
-    html = html.replace(
-        '<head>',
-        '<head>\n<script>window.Response = undefined;</script>\n'
+    file_url = _get_escaped_file_url(filename)
+    return html_src.replace(
+        '</body>',
+        f'<script src="qute://pdfjs/qb.js" data-url="{file_url}"></script></body>'
     )
-    return html
 
 
 def _get_polyfills() -> str:
     return resources.read_file("javascript/pdfjs_polyfills.js")
 
 
-def _generate_pdfjs_script(filename):
-    """Generate the script that shows the pdf with pdf.js.
-
-    Args:
-        filename: The name of the file to open.
-    """
+def _get_escaped_file_url(filename: str) -> str:
     url = QUrl('qute://pdfjs/file')
     url_query = QUrlQuery()
     url_query.addQueryItem('filename', filename)
     url.setQuery(url_query)
+    return html.escape(url.toString(urlutils.FormatOption.ENCODED))
 
-    js_url = javascript.to_js(url.toString(urlutils.FormatOption.ENCODED))
 
-    return jinja.js_environment.from_string("""
-        {{ polyfills }}
+def generate_pdfjs_script() -> str:
+    """Generate the script that shows the pdf with pdf.js."""
+    return _get_polyfills() + """
+        const url = document.currentScript.getAttribute('data-url');
 
         document.addEventListener("DOMContentLoaded", function() {
             if (typeof window.PDFJS !== 'undefined') {
@@ -102,16 +95,16 @@ def _generate_pdfjs_script(filename):
 
             if (typeof window.PDFView !== 'undefined') {
                 // < v1.6
-                window.PDFView.open({{ url }});
+                window.PDFView.open(url);
             } else {
                 // v1.6+
                 window.PDFViewerApplication.open({
-                    url: {{ url }},
-                    originalUrl: {{ url }}
+                    url: url,
+                    originalUrl: url
                 });
             }
         });
-    """).render(url=js_url, polyfills=_get_polyfills())
+    """
 
 
 def get_pdfjs_res_and_path(path):

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Daniel Schadt
-# SPDX-FileCopyrightText: Florian Bruhin (The Compiler) <mail@qutebrowser.org>
+# SPDX-FileCopyrightText: Freya Bruhin (The Compiler) <mail@qutebrowser.org>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -19,6 +19,7 @@ import email.mime.multipart
 import email.message
 import quopri
 import dataclasses
+from typing import TypeAlias
 from collections.abc import MutableMapping, Callable
 
 from qutebrowser.qt.core import QUrl
@@ -100,11 +101,11 @@ MHTMLPolicy = email.policy.default.clone(linesep='\r\n', max_line_length=0)
 
 
 # Encode the file using base64 encoding.
-E_BASE64 = email.encoders.encode_base64
+E_BASE64 = email.encoders.encode_base64  # pylint: disable=invalid-name
 
 
 # Encode the file using MIME quoted-printable encoding.
-E_QUOPRI = _encode_quopri_mhtml
+E_QUOPRI = _encode_quopri_mhtml  # pylint: disable=invalid-name
 
 
 class MHTMLWriter:
@@ -177,7 +178,7 @@ class MHTMLWriter:
         return msg
 
 
-_PendingDownloadType = set[tuple[QUrl, downloads.AbstractDownloadItem]]
+_PendingDownloadType: TypeAlias = set[tuple[QUrl, downloads.AbstractDownloadItem]]
 
 
 class _Downloader:
